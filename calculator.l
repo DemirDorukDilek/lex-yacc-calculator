@@ -18,8 +18,8 @@ void yyerror(const char *s);
 ")"                     { return RPAREN; }
 [\^]                     { return POW; }
 [ \t\r]+              { /* Ignore whitespace */ }
-.   					{ yyerror("Unvalid character"); return 0; }
-[\n]                     return '\n';
+.   					{ yyerror("Invalid character"); return 0; }
+[\n]                     { return '\n'; }
 
 %% 
 

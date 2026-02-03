@@ -1,6 +1,7 @@
 %{
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 
 int yylex();
 void yyerror(const char *s);
@@ -29,9 +30,11 @@ run:
     ;
 
 statement:
-    '\n'
-    | expr { if (!err_flag)
+    '\n'                { err_flag = 0; }
+    | expr '\n'         {
+        if (!err_flag)
             printf("Ans: %lf\n", $1);
+        err_flag = 0;
     }
     ;
 
@@ -41,17 +44,14 @@ expr:
     | expr TIMES expr    { $$ = $1 * $3; }
     | expr DIVIDE expr   { 
         if ($3 == 0) { 
-            yyerror("DIVIDE by 0 exeption"); 
+            yyerror("DIVIDE by 0 exception"); 
             $$ = 0; 
         } else {
             $$ = $1 / $3; 
         }
     }
-    | expr POW expr      { 
-        $$ = 1;
-        for(int i = 0; i < $3 ; i++){
-            $$ = $$*$1;
-        }
+    | expr POW expr      {
+        $$ = pow($1, $3);
     }
     | LPAREN expr RPAREN { $$ = $2; }
     | NUMBER              { $$ = $1; }
